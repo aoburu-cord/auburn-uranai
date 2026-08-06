@@ -1,0 +1,74 @@
+{
+  "name": "aoburu-uranai",
+  "version": "1.0.0"
+}export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(200).send("OK");
+  }
+
+  const body = req.body;
+
+  const uranais = [
+`🌟運勢：★★★★★　挑戦運◎
+
+今日は最高の一日！
+迷ったら挑戦する方を選ぶと、思わぬ良い出来事が待っているかも。
+
+🎵本日の一曲：夏目漱石はキューピットだね
+
+🍀今日も素敵な一日になりますように！また明日も占ってみてね♪`,
+
+`🌟運勢：★★★★★　対人運◎
+
+あなたの笑顔が誰かを元気にする日。
+いつもより少しだけ積極的に話しかけてみよう！
+
+🎵本日の一曲：たからばこ
+
+🍀今日も素敵な一日になりますように！また明日も占ってみてね♪`,
+
+`🌟運勢：★★★★☆　仕事運◎
+
+コツコツ頑張ってきたことに、小さな成果が見えてきそう。
+焦らず自分のペースで進めると運気アップ！
+
+🎵本日の一曲：いつかタイムスリップした時のために
+
+🍀今日も素敵な一日になりますように！また明日も占ってみてね♪`
+
+    // ←ここに30個全部入れる
+  ];
+
+  for (const event of body.events) {
+
+    if (event.type !== "message") continue;
+    if (event.message.type !== "text") continue;
+
+    if (event.message.text === "本日の青ブル占い") {
+
+      const message =
+        uranais[Math.floor(Math.random() * uranais.length)];
+
+      await fetch("https://api.line.me/v2/bot/message/reply", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.CHANNEL_ACCESS_TOKEN}`,
+        },
+        body: JSON.stringify({
+          replyToken: event.replyToken,
+          messages: [
+            {
+              type: "text",
+              text: message,
+            },
+          ],
+        }),
+      });
+
+    }
+
+  }
+
+  return res.status(200).send("OK");
+}
